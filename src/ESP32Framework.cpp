@@ -107,6 +107,10 @@ void frameworkBegin() {
     initializeSystem();
 }
 
+void frameworkBegin(bool useHardwareWatchdog) {
+    initializeSystem(useHardwareWatchdog);
+}
+
 void frameworkLoop() {
     unsigned long loopStart = micros();
     loggerModule.loop();

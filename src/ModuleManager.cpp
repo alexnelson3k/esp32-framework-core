@@ -26,8 +26,10 @@ BaseModule* ModuleManager::getModule(const char* moduleName) {
     return findModule(moduleName);
 }
 
-bool ModuleManager::initModules() {
+bool ModuleManager::initModules(BaseModule* startupService) {
     for (BaseModule* module : modules) {
+        if (startupService)
+            startupService->loop();
         if (!module->checkDependencies()) {
             FW_LOG_WARN("Modules", "Dependencies unavailable: %s", module->getName());
             continue;
@@ -45,8 +47,10 @@ bool ModuleManager::initModules() {
     return true;
 }
 
-void ModuleManager::startModules() {
+void ModuleManager::startModules(BaseModule* startupService) {
     for (BaseModule* module : modules) {
+        if (startupService)
+            startupService->loop();
         if (module->isEnabled()) {
             module->start();
             FW_LOG_DEBUG("Modules", "Start requested: %s", module->getName());

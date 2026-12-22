@@ -319,7 +319,25 @@ static ConfigParam core_params[PARAM_COUNT] = {
         .description("Enable Sensors")
         .defaultValue(true)
         .access(FLAG_SERIAL_ACCESS | FLAG_API_ACCESS).persistent()
-        .tags(TAG_SENSOR).build()
+        .tags(TAG_SENSOR).build(),
+
+    [PARAM_HW_WATCHDOG_ENABLED] = boolParam("hw_watchdog_enabled")
+        .description("Enable external watchdog feeding at boot")
+        .defaultValue(false)
+        .access(FLAG_SERIAL_ACCESS | FLAG_API_ACCESS | FLAG_REQUIRES_REBOOT).persistent()
+        .tags(TAG_SYSTEM | TAG_ADVANCED).build(),
+
+    [PARAM_HW_WATCHDOG_GPIO] = int8Param("hw_watchdog_gpio")
+        .description("External watchdog WDI GPIO (-1 = unassigned)")
+        .defaultValue(-1).range(-1, INT8_MAX).step(1)
+        .access(FLAG_SERIAL_ACCESS | FLAG_API_ACCESS | FLAG_REQUIRES_REBOOT).persistent()
+        .tags(TAG_SYSTEM | TAG_ADVANCED).build(),
+
+    [PARAM_HW_WATCHDOG_FEED_INTERVAL_MS] = uint32Param("hw_watchdog_feed_interval_ms")
+        .description("External watchdog WDI edge interval (ms)")
+        .defaultValue(1000).range(1, 3199).step(1)
+        .access(FLAG_SERIAL_ACCESS | FLAG_API_ACCESS | FLAG_REQUIRES_REBOOT).persistent()
+        .tags(TAG_SYSTEM | TAG_ADVANCED).build()
 
 };
 

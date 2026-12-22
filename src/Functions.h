@@ -2,8 +2,9 @@
 #define FUNCTIONS_H
 
 #include <Arduino.h>
+#include "BuildConfig.h"
 
-void initializeSystem();
+void initializeSystem(bool useHardwareWatchdog = ENABLE_HW_WATCHDOG_MODULE == YES);
 void registerModules();
 void processCoreTasks();
 

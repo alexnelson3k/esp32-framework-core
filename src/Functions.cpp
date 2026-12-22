@@ -5,7 +5,9 @@
 #include "ModuleManager.h"
 #include "EventBus.h"
 #include "LoggerModule.h"
+#include "FrameworkLog.h"
 #include "TimeManager.h"
+#include "HardwareWatchdogModule.h"
 
 extern LoggerModule loggerModule;
 extern TimeManager timeManager;
@@ -14,32 +16,50 @@ extern ParamStorageManager storageManager;
 extern ParamManager paramManager;
 extern EventBus eventBus;
 
-void initializeSystem() {
+static HardwareWatchdogModule* hardwareWatchdog = nullptr;
+
+void initializeSystem(bool useHardwareWatchdog) {
     Serial.begin(DEFAULT_SERIAL_BAUD);
 
-    storageManager.init();
-    paramManager.init();
+    const bool settingsLoaded = paramManager.init();
 
     loggerModule.init();
     loggerModule.start();
 
+    if (useHardwareWatchdog && settingsLoaded) {
+        static HardwareWatchdogModule watchdog(paramManager);
+        if (watchdog.init()) {
+            watchdog.start();
+            hardwareWatchdog = &watchdog;
+            FW_LOG_INFO("HardwareWatchdog", "Feeding WDI on GPIO %ld every %lu ms",
+                        static_cast<long>(paramManager.getInt(PARAM_HW_WATCHDOG_GPIO)),
+                        static_cast<unsigned long>(paramManager.getUInt(PARAM_HW_WATCHDOG_FEED_INTERVAL_MS)));
+        }
+    }
+
     loggerModule.log(LOG_INFO, "SYSTEM", "Framework boot started");
 
     registerModules();
-    
-    moduleManager.initModules();
-    moduleManager.startModules();
 
+    moduleManager.initModules(hardwareWatchdog);
+    moduleManager.startModules(hardwareWatchdog);
+
+    if (hardwareWatchdog)
+        hardwareWatchdog->loop();
     timeManager.init();
     timeManager.start();
 
     loggerModule.log(LOG_INFO, "SYSTEM", "System initialization complete");
+    if (hardwareWatchdog)
+        hardwareWatchdog->loop();
 }
 
 void processCoreTasks() {
     moduleManager.loopModules();
     eventBus.process();
     storageManager.process();
+    if (hardwareWatchdog)
+        hardwareWatchdog->loop();
 }
 
 String formatUptime(unsigned long ms) {

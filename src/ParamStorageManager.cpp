@@ -24,13 +24,16 @@ ParamStorageManager::ParamStorageManager()
 // ============================================================
 
 uint32_t ParamStorageManager::calculateRegistryChecksum() {
-    return calculateRegistryChecksumForNames(false);
+    return calculateRegistryChecksum(false, false);
 }
 
-uint32_t ParamStorageManager::calculateRegistryChecksumForNames(bool legacyTimingNames) {
+uint32_t ParamStorageManager::calculateRegistryChecksum(bool legacyTimingNames, bool omitHardwareWatchdog) {
     CRC32 crc;
 
     for (uint16_t i = 0; i < system_param_count; i++) {
+        if (omitHardwareWatchdog && i >= PARAM_HW_WATCHDOG_ENABLED && i < PARAM_COUNT)
+            continue;
+
         ConfigParam& p = system_params[i];
 
         const char* name = p.name;
@@ -78,12 +81,12 @@ bool ParamStorageManager::validateStorageHeader() {
     }
 
     if (header.registryChecksum != calculateRegistryChecksum()) {
-        if (header.registryChecksum != calculateRegistryChecksumForNames(true)) {
+        if (header.registryChecksum != calculateRegistryChecksum(false, true) &&
+            header.registryChecksum != calculateRegistryChecksum(true, true)) {
             return false;
         }
-        // Values use numeric keys, so their existing indexes need no migration.
         saveStorageHeader();
-        FW_LOG_INFO("Storage", "Timing parameter names migrated; settings preserved");
+        FW_LOG_INFO("Storage", "Registry upgraded; saved settings preserved");
     }
 
     return true;
@@ -245,6 +248,19 @@ void ParamStorageManager::process() {
     }
 }
 
+String ParamStorageManager::storageKey(ParamIndex index) {
+    switch (index) {
+        case PARAM_HW_WATCHDOG_ENABLED: return "hw_wdt_enabled";
+        case PARAM_HW_WATCHDOG_GPIO: return "hw_wdt_gpio";
+        case PARAM_HW_WATCHDOG_FEED_INTERVAL_MS: return "hw_wdt_ms";
+        default:
+            // Keep the numeric keys assigned before the watchdog parameters were added.
+            if (index >= PARAM_COUNT)
+                index -= PARAM_COUNT - PARAM_HW_WATCHDOG_ENABLED;
+            return String(index);
+    }
+}
+
 // ============================================================
 // Save Single Param
 // ============================================================
@@ -253,7 +269,7 @@ bool ParamStorageManager::saveParam(ParamIndex index) {
     if (index >= system_param_count) return false;
 
     ConfigParam& p = system_params[index];
-    String key = String(index);
+    String key = storageKey(index);
 
     switch (p.type) {
 
@@ -324,7 +340,7 @@ bool ParamStorageManager::loadParam(ParamIndex index) {
     if (index >= system_param_count) return false;
 
     ConfigParam& p = system_params[index];
-    String key = String(index);
+    String key = storageKey(index);
 
     switch (p.type) {
 

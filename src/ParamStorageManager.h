@@ -30,12 +30,13 @@ private:
     bool validateStorageHeader();
     void saveStorageHeader();
     void resetToFactoryDefaults();
-    uint32_t calculateRegistryChecksumForNames(bool legacyTimingNames);
+    uint32_t calculateRegistryChecksum(bool legacyTimingNames, bool omitHardwareWatchdog);
 
 public:
     ParamStorageManager();
 
     uint32_t calculateRegistryChecksum();
+    static String storageKey(ParamIndex index);
 
     bool init();
 

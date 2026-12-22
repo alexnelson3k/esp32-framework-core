@@ -16,6 +16,9 @@
 // Core Modules
 // ============================================================
 #define ENABLE_WATCHDOG_MODULE                YES
+#ifndef ENABLE_HW_WATCHDOG_MODULE
+#define ENABLE_HW_WATCHDOG_MODULE             NO
+#endif
 #define ENABLE_WIFI_MODULE                    YES
 #define ENABLE_ESPNOW_MODULE                  YES
 #define ENABLE_COMMANDPROCESSOR_MODULE        YES

@@ -11,8 +11,8 @@ public:
 
     bool registerModule(BaseModule* module);
 
-    bool initModules();
-    void startModules();
+    bool initModules(BaseModule* startupService = nullptr);
+    void startModules(BaseModule* startupService = nullptr);
     void stopModules();
     void loopModules();
 

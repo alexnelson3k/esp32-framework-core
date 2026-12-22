@@ -78,7 +78,7 @@ bool ParamManager::setInt(ParamIndex index, int32_t value) {
 
     switch (param.type) {
         case TYPE_INT8:
-            if (!validateRange<int8_t>(value, param.int8Param.min, param.int8Param.max)) return false;
+            if (!validateRange<int32_t>(value, param.int8Param.min, param.int8Param.max)) return false;
             param.int8Param.value = value;
             break;
 

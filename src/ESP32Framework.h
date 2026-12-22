@@ -12,6 +12,7 @@
 #include "LoggerModule.h"
 #include "FrameworkLog.h"
 #include "WatchdogModule.h"
+#include "HardwareWatchdogModule.h"
 #include "WiFiManagerModule.h"
 #include "ESPNowModule.h"
 #include "CommandProcessor.h"
@@ -30,6 +31,7 @@ extern EventBus eventBus;
 bool registerProjectModule(BaseModule* module);
 void frameworkConfigureTLS(const char* certificate, const char* privateKey);
 void frameworkBegin();
+void frameworkBegin(bool useHardwareWatchdog);
 void frameworkLoop();
 
 #endif
